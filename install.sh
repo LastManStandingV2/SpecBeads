@@ -59,7 +59,7 @@ if [ -d "$TARGET_DIR/.specify" ]; then
     echo -e "${GREEN}✅ Spec Kit detected (.specify/ exists)${NC}"
 else
     echo -e "${YELLOW}⚠️  Spec Kit not detected (.specify/ missing)${NC}"
-    echo "   Run: specify init $TARGET_DIR --ai claude"
+    echo "   Run from target directory: cd $TARGET_DIR && specify init . --ai claude"
     echo ""
 fi
 
@@ -93,29 +93,40 @@ mkdir -p "$TARGET_DIR/.specify/memory"
 echo ""
 echo "📋 Installing SpecBeads commands..."
 
-if [ -d "$SCRIPT_DIR/.claude/commands" ]; then
-    cp -v "$SCRIPT_DIR/.claude/commands/speckit.taskstobeads.md" "$TARGET_DIR/.claude/commands/" 2>/dev/null || true
-    cp -v "$SCRIPT_DIR/.claude/commands/speckit.implementwithbeads.md" "$TARGET_DIR/.claude/commands/" 2>/dev/null || true
-    echo -e "${GREEN}✅ Commands installed${NC}"
-else
-    echo -e "${RED}❌ Commands not found in source${NC}"
+# Validate source files exist
+if [ ! -f "$SCRIPT_DIR/.claude/commands/speckit.taskstobeads.md" ]; then
+    echo -e "${RED}❌ Error: speckit.taskstobeads.md not found in source${NC}"
     exit 1
 fi
+
+if [ ! -f "$SCRIPT_DIR/.claude/commands/speckit.implementwithbeads.md" ]; then
+    echo -e "${RED}❌ Error: speckit.implementwithbeads.md not found in source${NC}"
+    exit 1
+fi
+
+# Copy commands
+cp -v "$SCRIPT_DIR/.claude/commands/speckit.taskstobeads.md" "$TARGET_DIR/.claude/commands/"
+cp -v "$SCRIPT_DIR/.claude/commands/speckit.implementwithbeads.md" "$TARGET_DIR/.claude/commands/"
+echo -e "${GREEN}✅ Commands installed${NC}"
 
 # Copy bash scripts
 echo ""
 echo "🔧 Installing automation scripts..."
 
 if [ -d "$SCRIPT_DIR/.specify/scripts/bash" ]; then
-    for script in "$SCRIPT_DIR/.specify/scripts/bash/"*.sh; do
-        if [ -f "$script" ]; then
+    shopt -s nullglob
+    SCRIPTS=("$SCRIPT_DIR/.specify/scripts/bash/"*.sh)
+    if [ ${#SCRIPTS[@]} -gt 0 ]; then
+        for script in "${SCRIPTS[@]}"; do
             cp -v "$script" "$TARGET_DIR/.specify/scripts/bash/"
             chmod +x "$TARGET_DIR/.specify/scripts/bash/$(basename "$script")"
-        fi
-    done
-    echo -e "${GREEN}✅ Scripts installed${NC}"
+        done
+        echo -e "${GREEN}✅ Scripts installed (${#SCRIPTS[@]} files)${NC}"
+    else
+        echo -e "${YELLOW}⚠️  No .sh scripts found to install${NC}"
+    fi
 else
-    echo -e "${YELLOW}⚠️  No scripts found to install${NC}"
+    echo -e "${YELLOW}⚠️  Scripts directory not found${NC}"
 fi
 
 # Copy constitution template (don't overwrite existing)
@@ -144,8 +155,22 @@ echo ""
 echo "Files installed:"
 echo "  📋 .claude/commands/speckit.taskstobeads.md"
 echo "  📋 .claude/commands/speckit.implementwithbeads.md"
-echo "  🔧 .specify/scripts/bash/*.sh (6 scripts)"
-echo "  📜 .specify/memory/constitution.md (or template)"
+
+# Count installed scripts dynamically
+shopt -s nullglob
+INSTALLED_SCRIPTS=("$TARGET_DIR/.specify/scripts/bash/"*.sh)
+if [ ${#INSTALLED_SCRIPTS[@]} -gt 0 ]; then
+    echo "  🔧 .specify/scripts/bash/*.sh (${#INSTALLED_SCRIPTS[@]} scripts)"
+else
+    echo "  🔧 .specify/scripts/bash/ (no scripts)"
+fi
+
+if [ -f "$TARGET_DIR/.specify/memory/constitution.md" ]; then
+    echo "  📜 .specify/memory/constitution.md"
+elif [ -f "$TARGET_DIR/.specify/memory/constitution-template.md" ]; then
+    echo "  📜 .specify/memory/constitution-template.md"
+fi
+
 echo ""
 echo "Next steps:"
 echo "  1. Restart your AI agent (Claude Code) to load commands"
