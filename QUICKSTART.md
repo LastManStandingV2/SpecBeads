@@ -1,155 +1,139 @@
-# SpecKit Quick Start
+# SpecBeads Quick Start
 
-Get started with SpecKit in 5 minutes.
+Get started with SpecBeads in 5 minutes.
 
 ## Prerequisites
 
-- `specify` already installed in your project
-- `beads` already installed (optional)
-- Claude Code installed
+Before using SpecBeads, you need:
 
-## Install SpecKit
+1. **Claude Code** (or another AI agent supporting Spec Kit)
+   ```bash
+   npm install -g @anthropic-ai/claude-code
+   ```
 
-**Super simple** - just copy 11 files:
+2. **GitHub Spec Kit** installed in your project
+   ```bash
+   uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+   specify init . --ai claude
+   ```
+
+3. **Beads** for issue tracking
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/steveyegge/beads/main/scripts/install.sh | bash
+   bd init
+   ```
+
+## Install SpecBeads
 
 ```bash
-# From SpecKit directory
-./install.sh /your/project
+# Clone SpecBeads
+git clone https://github.com/your-username/SpecBeads.git
 
-# Or manually
-cp .claude/commands/speckit.*.md /your/project/.claude/commands/
+# Run install script
+cd SpecBeads
+./install.sh /path/to/your/project
+
+# Restart your AI agent to load commands
 ```
 
-**Restart Claude Code** to load the commands.
+**Or manually copy files:**
 
-## Your First Feature
+```bash
+# Copy commands
+cp -r .claude/commands/* /your/project/.claude/commands/
 
-### 1. Create Specification
+# Copy automation scripts
+cp -r .specify/scripts/bash/* /your/project/.specify/scripts/bash/
+
+# Copy constitution template (optional)
+cp .specify/memory/constitution-template.md /your/project/.specify/memory/constitution.md
+```
+
+## What SpecBeads Adds
+
+SpecBeads provides **2 additional commands** that extend Spec Kit:
+
+| Command | Description |
+|---------|-------------|
+| `/speckit.taskstobeads` | Convert tasks.md ↔ Beads issues (bidirectional sync) |
+| `/speckit.implementwithbeads` | Implement next ready task with constitutional compliance |
+
+> **Note**: Core Spec Kit commands (`/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, etc.) come from Spec Kit itself. SpecBeads only adds the Beads integration layer.
+
+## Your First Feature with SpecBeads
+
+### 1. Create Spec & Plan (Spec Kit)
 
 ```bash
 /speckit.specify "Add user authentication with OAuth2"
-```
-
-This will:
-- Create a numbered feature branch (e.g., `001-user-auth`)
-- Generate `specs/001-user-auth/spec.md`
-- Validate spec quality
-
-### 2. Generate Plan
-
-```bash
 /speckit.plan
-```
-
-This creates `specs/001-user-auth/plan.md` with:
-- Technical architecture
-- Implementation steps
-- Risk analysis
-
-### 3. Break into Tasks
-
-```bash
 /speckit.tasks
 ```
 
-This creates `specs/001-user-auth/tasks.md` with:
-- Dependency-ordered tasks
-- Clear acceptance criteria
-- Time estimates
-
-### 4. Convert to Beads Issues (Optional)
+### 2. Convert to Beads Issues (SpecBeads)
 
 ```bash
 /speckit.taskstobeads
 ```
 
-This:
-- Creates Beads issues from tasks
-- Maps dependencies
-- Links tasks ↔ issues
+This will:
+- Parse your `tasks.md`
+- Create Beads issues with dependencies
+- Store mapping in `.beads-mapping.json`
 
-### 5. Implement
+### 3. Implement Tasks (SpecBeads)
 
 ```bash
 /speckit.implementwithbeads
 ```
 
-This:
-- Claims next ready task
-- Implements the feature
-- Runs tests
-- Closes the issue
+This will:
+- Auto-select the next ready task (no blockers)
+- Load spec, plan, and constitution context
+- Implement with TDD/SOLID compliance checks
+- Update Beads status and tasks.md
 
-## Common Workflows
+## Workflow Comparison
 
-### Simple Feature (No Beads)
+| Simple Features | Complex Features (with Beads) |
+|-----------------|-------------------------------|
+| `/speckit.specify` | `/speckit.specify` |
+| `/speckit.plan` | `/speckit.plan` |
+| `/speckit.tasks` | `/speckit.tasks` |
+| `/speckit.implement` | `/speckit.taskstobeads` |
+| | `/speckit.implementwithbeads` (repeat) |
 
-```bash
-/speckit.specify "Add dark mode toggle"
-/speckit.plan
-/speckit.tasks
-/speckit.implement
-```
-
-### Complex Feature (With Beads)
-
-```bash
-/speckit.specify "Build analytics dashboard with charts"
-/speckit.plan
-/speckit.tasks
-/speckit.taskstobeads
-/speckit.implementwithbeads  # Repeat for each task
-```
-
-### Quality First
-
-```bash
-/speckit.specify "Refactor payment processing"
-/speckit.clarify  # Get clarification questions
-# Answer questions
-/speckit.plan
-/speckit.analyze  # Check quality
-/speckit.tasks
-```
-
-## Key Commands
-
-| Command | When to Use |
-|---------|-------------|
-| `/speckit.specify` | Start every feature |
-| `/speckit.clarify` | Spec needs more detail |
-| `/speckit.plan` | After spec is complete |
-| `/speckit.analyze` | Before implementing |
-| `/speckit.tasks` | After plan is solid |
-| `/speckit.taskstobeads` | For complex features |
-| `/speckit.implement` | Simple implementation |
-| `/speckit.implementwithbeads` | Beads workflow |
+**Use Beads workflow when:**
+- Feature has 5+ tasks
+- Multiple developers/agents work in parallel
+- You need dependency tracking
+- You want constitutional compliance enforcement
 
 ## Tips
 
-1. **Always specify first** - Never code without a spec
-2. **Use clarify liberally** - Better to ask than guess
-3. **Analyze before implementing** - Catch issues early
-4. **Beads for 5+ tasks** - Use issue tracking for complex features
-5. **Constitution matters** - Set it up once, enforced forever
-
-## Next Steps
-
-- Read the [full README](README.md)
-- Set up your [constitution](/speckit.constitution)
-- Check [specify docs](.specify/SETUP-GUIDE.md)
-- Learn [Beads workflow](https://github.com/beads/beads)
+1. **Always run `/speckit.taskstobeads` before implementing** with Beads
+2. **Check ready tasks** with `bd ready`
+3. **Constitutional compliance** is automatic — violations are reported after each task
+4. **Reconcile progress** by running `/speckit.taskstobeads` again
 
 ## Troubleshooting
 
 **Commands not found?**
 ```bash
-ls .claude/commands/speckit.*  # Should see 11 .md files
+ls .claude/commands/speckit.*.md  # Should see 2 files
+```
 
-# Just copy them again
-cp speckit/.claude/commands/speckit.*.md .claude/commands/
+**Beads not installed?**
+```bash
+bd --version  # Should show version
+```
+
+**No ready tasks?**
+```bash
+bd list --status=open  # See all open issues
+bd blocked             # See blocked issues
 ```
 
 ---
 
-**Ready to build?** Start with `/speckit.specify "Your feature description"`
+**Ready to build?** Start with `/speckit.specify "Your feature"`, then use `/speckit.taskstobeads` when you have tasks.
