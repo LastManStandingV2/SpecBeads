@@ -129,20 +129,20 @@ else
     echo -e "${YELLOW}⚠️  Scripts directory not found${NC}"
 fi
 
-# Copy constitution template (don't overwrite existing)
+# Copy constitution (don't overwrite existing)
 echo ""
-echo "📜 Installing constitution template..."
+echo "📜 Installing constitution..."
 
 if [ -f "$TARGET_DIR/.specify/memory/constitution.md" ]; then
     echo -e "${YELLOW}⚠️  constitution.md already exists - skipping${NC}"
-    echo "   Template available at: constitution-template.md"
-    if [ -f "$SCRIPT_DIR/.specify/memory/constitution-template.md" ]; then
-        cp -v "$SCRIPT_DIR/.specify/memory/constitution-template.md" "$TARGET_DIR/.specify/memory/"
-    fi
+    echo "   Backup your existing constitution before overwriting"
 else
-    if [ -f "$SCRIPT_DIR/.specify/memory/constitution-template.md" ]; then
-        cp "$SCRIPT_DIR/.specify/memory/constitution-template.md" "$TARGET_DIR/.specify/memory/constitution.md"
-        echo -e "${GREEN}✅ Constitution template installed as constitution.md${NC}"
+    if [ -f "$SCRIPT_DIR/.specify/memory/constitution.md" ]; then
+        cp -v "$SCRIPT_DIR/.specify/memory/constitution.md" "$TARGET_DIR/.specify/memory/"
+        echo -e "${GREEN}✅ Constitution installed${NC}"
+        echo "   Remember to customize it for your project!"
+    else
+        echo -e "${YELLOW}⚠️  constitution.md not found in source${NC}"
     fi
 fi
 
@@ -167,8 +167,6 @@ fi
 
 if [ -f "$TARGET_DIR/.specify/memory/constitution.md" ]; then
     echo "  📜 .specify/memory/constitution.md"
-elif [ -f "$TARGET_DIR/.specify/memory/constitution-template.md" ]; then
-    echo "  📜 .specify/memory/constitution-template.md"
 fi
 
 echo ""

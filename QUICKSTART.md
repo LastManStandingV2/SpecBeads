@@ -52,7 +52,7 @@ cd SpecBeads
 # From the SpecBeads directory
 cp .claude/commands/speckit.{taskstobeads,implementwithbeads}.md /your/project/.claude/commands/
 cp -r .specify/scripts/bash/*.sh /your/project/.specify/scripts/bash/
-cp .specify/memory/constitution-template.md /your/project/.specify/memory/constitution.md
+cp .specify/memory/constitution.md /your/project/.specify/memory/constitution.md
 ```
 
 **Verify installation:**
