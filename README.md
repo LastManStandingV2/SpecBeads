@@ -117,7 +117,7 @@ flowchart LR
 | **Spec Kit lacks execution tracking** | `taskstobeads` converts tasks → Beads issues |
 | **Beads lacks specification context** | `implementwithbeads` loads spec/plan/constitution |
 | **Neither enforces project principles** | Constitutional compliance checks after each task |
-| **No bidirectional connection** | `.beads-mapping.json` maintains task ↔ issue sync |
+| **Disconnected planning and execution** | `taskstobeads` provides bidirectional task ↔ issue sync |
 
 ---
 
