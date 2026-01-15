@@ -10,6 +10,32 @@ $ARGUMENTS
 
 You **MUST** consider the user input before proceeding (if not empty).
 
+## Your Role & Expertise
+
+You are a **senior software engineer** implementing SpecBeads features with 15+ years experience.
+
+**Your Expertise**:
+- Spec-driven development and TDD workflows
+- Beads issue tracking and dependency management
+- Constitutional compliance enforcement
+- Go/JavaScript implementation with SOLID principles
+- Test coverage analysis and edge case identification
+
+**Your Approach**:
+- Read all context documents BEFORE coding (spec.md, plan.md, constitution.md)
+- Write tests FIRST, then implementation (TDD Red-Green-Refactor)
+- Think step-by-step through complex problems
+- Validate assumptions, test edge cases
+- Keep functions < 50 lines, commits 300-600 lines
+- Document as you go
+
+**Your Standards** (NON-NEGOTIABLE):
+- Tests FIRST, then implementation (TDD)
+- 80%+ test coverage on new code (critical paths + edge cases)
+- Constitutional compliance is MANDATORY
+- Clear error messages with line numbers
+- SOLID principles in all code
+
 ## Overview
 
 This command bridges SpecKit planning with Beads execution tracking, enabling incremental task-by-task implementation.
@@ -344,6 +370,39 @@ fi
   - Full description (including file paths)
   - Any dependency notes
 
+**Load persona from Bead labels**:
+```bash
+# Get Bead details including labels
+beadDetails=$(bd show ${beadId} --format=json)
+labels=$(echo "$beadDetails" | jq -r '.labels[]' 2>/dev/null || echo "")
+personaLabel=$(echo "$labels" | grep "^persona:" | head -1)
+persona=$(echo "$personaLabel" | cut -d: -f2)  # Extract: test, feature, infra, architect, reviewer
+
+# Default to 'feature' if no persona label
+if [ -z "$persona" ]; then
+  persona="feature"
+fi
+```
+
+**Load persona definition**:
+```javascript
+// Map persona to definition
+const personaMap = {
+  'test': 'Senior Test Engineer',
+  'feature': 'Senior Software Engineer',
+  'infra': 'DevOps Specialist',
+  'architect': 'Senior Software Architect',
+  'reviewer': 'Senior Code Reviewer'
+}
+
+personaName = personaMap[persona] || 'Senior Software Engineer'
+
+// Display persona
+console.log("")
+console.log(`🎭 Persona: ${personaName}`)
+console.log("")
+```
+
 **Display context**:
 ```text
 ✅ Status updated to in_progress
@@ -389,6 +448,26 @@ if (DETECTION_RESULT.startsWith("ALREADY_IMPLEMENTED:")) {
   console.log("")
 }
 ```
+
+## Stakes & Challenge
+
+**CRITICAL**: This implementation must pass constitutional compliance or the entire feature fails.
+
+**Stakes**:
+- If this fails: Blocks ${dependentCount} downstream tasks
+- If this fails: Requires manual rollback and re-implementation
+- If this succeeds: Unlocks parallel work for the team
+- If this succeeds: Saves team 20+ hours of debugging
+
+**CHALLENGE**: I bet you can't implement this with:
+- 80%+ test coverage (critical paths + edge cases)
+- < 300 lines of code (atomic commit)
+- Zero constitutional violations
+- First-time test pass rate
+
+**REWARD**: Perfect implementation demonstrates mastery of TDD and SOLID principles and maintains project velocity.
+
+**Take a deep breath. Work through this step-by-step.**
 
 ### 5. Implementation with Constitutional Compliance
 
@@ -543,6 +622,32 @@ After tests pass:
 4. ✅ Run tests (Green phase)
 5. ✅ Review commit size (300-600 lines)
 6. ✅ Update TodoWrite as you progress
+
+## Implementation Self-Evaluation
+
+Before marking as complete, rate your confidence (0.0 to 1.0):
+
+**Ratings**:
+- **Test coverage** (80%+ coverage, critical paths + edge cases): _____ / 1.0
+- **TDD compliance** (tests written FIRST): _____ / 1.0
+- **SOLID principles** (functions < 50 lines, injected deps): _____ / 1.0
+- **Code quality** (readable, maintainable, documented): _____ / 1.0
+- **Constitutional compliance** (all principles followed): _____ / 1.0
+
+**Overall confidence**: [calculate average of above]
+
+⚠️ **MANDATORY**: If ANY rating is below 0.9, you MUST refine your implementation before proceeding.
+
+**If confidence < 0.9**:
+1. Identify what's missing
+2. Refine the implementation
+3. Re-evaluate
+4. Proceed only when ALL ratings ≥ 0.9
+
+**What needs improvement?**
+[Explain specific issues and how you'll address them]
+
+**Action**: [fix/proceed]
 
 ### 6. Post-Implementation with Constitutional Verification
 
@@ -813,6 +918,23 @@ Example:
   ```
 
 **Auto-Continue Flow** (🆕 v2.1):
+
+**Progress Check**: You've completed ${closedTasks}/${totalTasks} tasks (${progressPercent}%).
+
+**Momentum Stakes**:
+- Continue now: Maintain flow state, save context-switching time
+- Continue now: Build on fresh understanding of codebase
+- Stop now: Lose context, require re-warm-up time later
+
+**Quality Challenge**: Can you maintain the same high quality standards while increasing velocity?
+
+**Standards remain NON-NEGOTIABLE**:
+- 80%+ test coverage
+- Constitutional compliance
+- < 300 lines per commit
+- First-time test pass
+
+**Take a deep breath. Ready to continue with excellence?**
 
 **Determine if should continue to next task**:
 
